@@ -7,8 +7,21 @@ import "server-only";
 export type SendEmailInput = { to: string; subject: string; html: string; text: string };
 export type SendEmailResult = { ok: true; provider: string } | { ok: false; error: string };
 
+function resolveProvider() {
+  return process.env.EMAIL_PROVIDER ?? "noop";
+}
+
+/**
+ * Se o e-mail realmente sai desta instalação. Em "noop" o link de ativação
+ * existe (fica no log e no banco), mas a entrega é manual — as telas de
+ * primeiro acesso leem isto para não prometer um e-mail que não chega.
+ */
+export function emailDeliveryEnabled() {
+  return resolveProvider() === "resend" && Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+}
+
 export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult> {
-  const provider = process.env.EMAIL_PROVIDER ?? "noop";
+  const provider = resolveProvider();
 
   if (provider === "resend") {
     const apiKey = process.env.RESEND_API_KEY;

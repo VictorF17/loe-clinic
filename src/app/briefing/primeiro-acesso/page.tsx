@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Primeiro acesso | Briefing Loê Clin
 
 export default function FirstAccessPage() {
   return (
-    <AuthCard eyebrow="Primeiro acesso" title="Vamos criar a sua senha." description="Informe o e-mail que recebeu autorização. Enviaremos um link para você definir a senha.">
+    <AuthCard eyebrow="Primeiro acesso" title="Vamos criar a sua senha." description="Já tem o link de acesso? Abra ele para definir a senha. Se ainda não tem, peça o seu aqui com o e-mail autorizado.">
       <FirstAccessForm />
     </AuthCard>
   );

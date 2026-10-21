@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { sendEmail } from "@/lib/email";
+import { emailDeliveryEnabled, sendEmail } from "@/lib/email";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { createSession } from "@/lib/session";
@@ -15,7 +15,10 @@ import {
 // Todas as respostas são genéricas de propósito: nunca dizem se um e-mail
 // está autorizado, se já tem senha ou se existe — evita enumeração de acessos.
 const GENERIC_LOGIN_ERROR = "E-mail ou senha incorretos.";
-const GENERIC_FIRST_ACCESS = "Se este e-mail estiver autorizado para o primeiro acesso, enviamos um link para criar a senha. Confira também a caixa de spam.";
+const GENERIC_FIRST_ACCESS_EMAIL = "Se este e-mail estiver autorizado para o primeiro acesso, enviamos um link para criar a senha. Confira também a caixa de spam.";
+// Sem provedor de e-mail configurado o link é entregue a mão (pelo WhatsApp,
+// por exemplo). A frase segue genérica: não revela se o e-mail é autorizado.
+const GENERIC_FIRST_ACCESS_MANUAL = "Pedido registrado. Se este e-mail estiver autorizado para o primeiro acesso, o link para criar a senha é enviado por quem está conduzindo o projeto do site — fale com a equipe para receber.";
 
 export type LoginState = { email?: string; error?: string };
 export type FirstAccessState = { email?: string; message?: string; error?: string };
@@ -44,6 +47,7 @@ export async function requestFirstAccess(_prev: FirstAccessState, formData: Form
   if (!parsed.success) return { email, error: parsed.error.issues[0].message };
   if (!checkRateLimit(`first-access:${email}`, 5)) return { email, error: "Muitas tentativas. Aguarde alguns minutos e tente de novo." };
 
+  const delivery = emailDeliveryEnabled();
   const user = await findAuthorizedUser(email);
   if (user && user.password_hash === null) {
     const token = await createActivationToken(user.id);
@@ -58,7 +62,7 @@ export async function requestFirstAccess(_prev: FirstAccessState, formData: Form
     if (!result.ok) console.error("[first-access] falha ao enviar e-mail", result.error);
   }
 
-  return { email, message: GENERIC_FIRST_ACCESS };
+  return { email, message: delivery ? GENERIC_FIRST_ACCESS_EMAIL : GENERIC_FIRST_ACCESS_MANUAL };
 }
 
 export async function activate(_prev: ActivateState, formData: FormData): Promise<ActivateState> {

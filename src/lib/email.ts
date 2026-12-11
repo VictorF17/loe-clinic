@@ -7,7 +7,7 @@ import "server-only";
 export type SendEmailInput = { to: string; subject: string; html: string; text: string };
 export type SendEmailResult = { ok: true; provider: string } | { ok: false; error: string };
 
-function resolveProvider() {
+function resolveProvider(): string {
   return process.env.EMAIL_PROVIDER ?? "noop";
 }
 

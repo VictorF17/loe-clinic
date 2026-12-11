@@ -3,7 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 
 import { getSession } from "./session";
-import { getProjectId, supabaseAdmin } from "./supabase-admin";
+import { store } from "./cloudflare";
 
 export type SiteUser = {
   id: string;
@@ -11,10 +11,9 @@ export type SiteUser = {
   email: string;
   name: string | null;
   password_hash: string | null;
-  active: boolean;
+  active: 0 | 1;
 };
 
-const columns = "id, project_id, email, name, password_hash, active";
 export const ACTIVATION_HOURS = 48;
 
 export function normalizeEmail(email: string) {
@@ -27,15 +26,11 @@ export function hashToken(token: string) {
 
 /** Usuário autorizado (pré-cadastrado) deste projeto, ou null. */
 export async function findAuthorizedUser(email: string) {
-  const { data } = await supabaseAdmin().from("site_users").select(columns)
-    .eq("project_id", await getProjectId()).eq("email", normalizeEmail(email)).eq("active", true).maybeSingle();
-  return (data as SiteUser | null) ?? null;
+  return await store().authorizedUser(normalizeEmail(email)) as SiteUser | null;
 }
 
 export async function findUserById(id: string) {
-  const { data } = await supabaseAdmin().from("site_users").select(columns)
-    .eq("id", id).eq("project_id", await getProjectId()).eq("active", true).maybeSingle();
-  return (data as SiteUser | null) ?? null;
+  return await store().userById(id) as SiteUser | null;
 }
 
 /**
@@ -45,34 +40,25 @@ export async function findUserById(id: string) {
 export async function createActivationToken(userId: string) {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + ACTIVATION_HOURS * 60 * 60 * 1000).toISOString();
-  const { error } = await supabaseAdmin().from("site_users")
-    .update({ activation_token_hash: hashToken(token), activation_expires_at: expiresAt })
-    .eq("id", userId).is("password_hash", null);
-  if (error) throw new Error("Não foi possível gerar o link de ativação.");
+  await store().createActivation(userId, hashToken(token), expiresAt);
   return token;
 }
 
 /** Usuário convidado dono de um token válido e não expirado, ou null. */
 export async function findUserByActivationToken(token: string) {
   if (!token) return null;
-  const { data } = await supabaseAdmin().from("site_users").select(`${columns}, activation_expires_at`)
-    .eq("project_id", await getProjectId()).eq("activation_token_hash", hashToken(token))
-    .eq("active", true).is("password_hash", null).maybeSingle();
-  const user = data as (SiteUser & { activation_expires_at: string | null }) | null;
+  const user = await store().userByActivation(hashToken(token)) as (SiteUser & { activation_expires_at: string | null }) | null;
   if (!user?.activation_expires_at || new Date(user.activation_expires_at) < new Date()) return null;
   return user;
 }
 
 /** Define a senha no primeiro acesso e invalida o token. */
-export async function activateUser(userId: string, passwordHash: string) {
-  const { error } = await supabaseAdmin().from("site_users")
-    .update({ password_hash: passwordHash, activation_token_hash: null, activation_expires_at: null, last_login_at: new Date().toISOString() })
-    .eq("id", userId).is("password_hash", null);
-  if (error) throw new Error("Não foi possível salvar a senha.");
+export async function activateUser(userId: string, passwordHash: string, token: string) {
+  await store().activate(userId, hashToken(token), passwordHash);
 }
 
 export async function touchLogin(userId: string) {
-  await supabaseAdmin().from("site_users").update({ last_login_at: new Date().toISOString() }).eq("id", userId);
+  await store().touchLogin(userId);
 }
 
 /** Usuário da sessão atual; redireciona para o login se não houver. */

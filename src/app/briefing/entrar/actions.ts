@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { resolveSiteUrl } from "../../../../scripts/site-url.mjs";
 
 import { emailDeliveryEnabled, sendEmail } from "@/lib/email";
 import { hashPassword, verifyPassword } from "@/lib/password";
@@ -50,8 +51,8 @@ export async function requestFirstAccess(_prev: FirstAccessState, formData: Form
   const delivery = emailDeliveryEnabled();
   const user = await findAuthorizedUser(email);
   if (user && user.password_hash === null) {
+    const origin = resolveSiteUrl(process.env, (await headers()).get("origin") ?? undefined);
     const token = await createActivationToken(user.id);
-    const origin = (await headers()).get("origin") ?? process.env.NEXT_PUBLIC_SITE_URL ?? "https://loe-clinic.vercel.app";
     const link = `${origin}/briefing/ativar?token=${token}`;
     const result = await sendEmail({
       to: user.email,
@@ -77,7 +78,7 @@ export async function activate(_prev: ActivateState, formData: FormData): Promis
   const user = await findUserByActivationToken(token);
   if (!user) return { error: "Este link é inválido ou expirou. Peça um novo em “Primeiro acesso”." };
 
-  await activateUser(user.id, hashPassword(password));
+  await activateUser(user.id, hashPassword(password), token);
   await createSession(user.id);
   redirect("/briefing");
 }

@@ -1,0 +1,35 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "loe-clinic",
+  "account_id": "62175234244aabb2fd04fc6f2edb13fa",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    "BRIEFING_PROJECT_SLUG": "loe-clinic",
+    "EMAIL_PROVIDER": "noop",
+    "SITE_URL": "https://loe-clinic.victor-conceicao.workers.dev"
+  },
+  "secrets": {
+    "required": ["SESSION_SECRET"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "loe-clinic-db",
+    "database_id": "4db094c9-01f0-488d-9ae8-b1cb910f7569",
+    "migrations_dir": "migrations"
+  }],
+  "r2_buckets": [{ "binding": "BRIEFING_ASSETS", "bucket_name": "loe-clinic-briefing-assets" }],
+  "compatibility_date": "2026-12-03",
+  "main": "vinext/server/fetch-handler",
+  "assets": {
+    "directory": "dist/client",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/*",
+      "!/_next/static/*",
+      "!/*/_next/static/*"
+    ]
+  }
+}

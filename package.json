@@ -3,30 +3,52 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit",
-    "user:authorize": "node scripts/authorize-user.mjs"
+    "dev": "vite dev --port 3001",
+    "build": "vite build",
+    "start": "wrangler dev --config dist/server/wrangler.json --persist-to .wrangler/state",
+    "typecheck": "wrangler types worker-configuration.d.ts --env-interface CloudflareEnv && next typegen && tsc --noEmit",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "db:migrate": "wrangler d1 migrations apply loe-clinic-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply loe-clinic-db --remote",
+    "db:seed:local": "node scripts/seed-local.mjs",
+    "smoke": "node scripts/smoke-cloudflare.mjs",
+    "cf:secrets": "node scripts/cloudflare-secrets.mjs",
+    "user:authorize": "node scripts/authorize-user.mjs",
+    "dev:vinext": "vite dev --port 3001",
+    "build:vinext": "vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json --persist-to .wrangler/state",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.116.0",
+    "@vinext/cloudflare": "^1.5.0",
     "gsap": "^3.15.0",
     "jose": "^6.2.12",
     "lucide-react": "^1.46.0",
-    "next": "16.3.5",
-    "react": "19.2.8",
-    "react-dom": "19.2.8",
+    "next": "16.4.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
     "server-only": "^0.0.1",
-    "zod": "^4.6.5"
+    "vinext": "^1.4.7",
+    "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.71.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^26.5.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "postcss": "^8.5.6",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8.4.1",
+    "wrangler": "^4.170.0"
+  },
+  "type": "module",
+  "overrides": {
+    "ws": "8.23.0",
+    "fflate": "0.7.5"
   }
 }

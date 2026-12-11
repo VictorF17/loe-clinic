@@ -1,0 +1,100 @@
+[
+  {
+    "type": "A",
+    "name": "loeclinic.com.br",
+    "content": "185.239.210.5",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "AAAA",
+    "name": "loeclinic.com.br",
+    "content": "2a02:4780:13:918:0:262f:1474:2",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "www.loeclinic.com.br",
+    "content": "loeclinic.com.br",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "MX",
+    "name": "loeclinic.com.br",
+    "content": "mx1.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch",
+    "priority": 5
+  },
+  {
+    "type": "MX",
+    "name": "loeclinic.com.br",
+    "content": "mx2.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch",
+    "priority": 10
+  },
+  {
+    "type": "TXT",
+    "name": "loeclinic.com.br",
+    "content": "v=spf1 include:_spf.mail.hostinger.com ~all",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "TXT",
+    "name": "_dmarc.loeclinic.com.br",
+    "content": "v=DMARC1; p=none",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "hostingermail-a._domainkey.loeclinic.com.br",
+    "content": "hostingermail-a.dkim.mail.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "hostingermail-b._domainkey.loeclinic.com.br",
+    "content": "hostingermail-b.dkim.mail.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "hostingermail-c._domainkey.loeclinic.com.br",
+    "content": "hostingermail-c.dkim.mail.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "autodiscover.loeclinic.com.br",
+    "content": "autodiscover.mail.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  },
+  {
+    "type": "CNAME",
+    "name": "autoconfig.loeclinic.com.br",
+    "content": "autoconfig.mail.hostinger.com",
+    "ttl": 300,
+    "proxied": false,
+    "comment": "Public DNS snapshot 2026-12-03; review full Hostinger zone before nameserver switch"
+  }
+]

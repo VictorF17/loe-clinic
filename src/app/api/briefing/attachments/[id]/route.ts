@@ -1,19 +1,27 @@
 import { NextResponse } from "next/server";
 
-import { ATTACHMENTS_BUCKET, findOwnedAttachment } from "@/lib/briefing";
+import { findOwnedAttachment } from "@/lib/briefing";
 import { getSession } from "@/lib/session";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { attachmentBucket } from "@/lib/cloudflare";
+import { findUserById } from "@/lib/users";
 
-// Bucket privado: só o dono do briefing recebe uma URL assinada de curta duração.
+// Download autenticado pelo Worker; nunca publica o bucket nem URLs de objetos.
 export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
+  if (!session || !await findUserById(session.userId)) return NextResponse.json({ error: "Não autenticado." }, { status: 401 });
 
   const { id } = await params;
   const attachment = await findOwnedAttachment(session.userId, id);
   if (!attachment) return NextResponse.json({ error: "Anexo não encontrado." }, { status: 404 });
 
-  const { data, error } = await supabaseAdmin().storage.from(ATTACHMENTS_BUCKET).createSignedUrl(attachment.storage_path, 60);
-  if (error || !data) return NextResponse.json({ error: "Não foi possível gerar o link." }, { status: 500 });
-  return NextResponse.redirect(data.signedUrl, 302);
+  const object = await attachmentBucket().get(attachment.storage_path);
+  if (!object) return NextResponse.json({ error: "Arquivo não encontrado." }, { status: 404 });
+  return new Response(object.body, { headers: {
+    "Content-Type": attachment.mime_type,
+    "Content-Length": String(object.size),
+    "Content-Disposition": `attachment; filename="anexo"; filename*=UTF-8''${encodeURIComponent(attachment.file_name).replace(/['()*]/g, (char) => `%${char.charCodeAt(0).toString(16)}`)}`,
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "sandbox",
+  } });
 }

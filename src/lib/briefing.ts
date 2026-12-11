@@ -2,7 +2,7 @@ import "server-only";
 import { z } from "zod";
 
 import { env } from "./env";
-import { getProjectId, supabaseAdmin } from "./supabase-admin";
+import { store } from "./cloudflare";
 
 const text = (max: number) => z.string().trim().max(max).optional();
 
@@ -25,7 +25,6 @@ export type BriefingStatus = "draft" | "submitted" | "reviewed";
 
 export const ATTACHMENT_KINDS = ["logo", "brand_guide", "reference"] as const;
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];
-export const ATTACHMENTS_BUCKET = "briefing-assets";
 export const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export const ALLOWED_MIME_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/svg+xml"];
 
@@ -81,43 +80,25 @@ ${line("Observações", input.notes)}
 
 /** Briefing do usuário (1 por usuário: external_submission_id = id do usuário). */
 export async function getBriefing(userId: string): Promise<Briefing | null> {
-  const { data } = await supabaseAdmin().from("briefings")
-    .select("id, status, answers, specification_markdown, updated_at, attachments:briefing_attachments(id, kind, storage_path, file_name, mime_type, size_bytes, created_at)")
-    .eq("project_id", await getProjectId()).eq("external_submission_id", userId).maybeSingle();
-  if (!data) return null;
-  const briefing = data as unknown as Briefing;
-  briefing.attachments.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return briefing;
+  return await store().briefing(userId) as unknown as Briefing | null;
 }
 
 /** Garante que existe uma linha de briefing para o usuário e devolve o id. */
 export async function ensureBriefing(userId: string) {
-  const projectId = await getProjectId();
-  const existing = await supabaseAdmin().from("briefings").select("id").eq("project_id", projectId).eq("external_submission_id", userId).maybeSingle();
-  if (existing.data) return existing.data.id as string;
-  const { data, error } = await supabaseAdmin().from("briefings").insert({ project_id: projectId, external_submission_id: userId }).select("id").single();
-  if (error) throw new Error("Não foi possível iniciar o briefing.");
-  return data.id as string;
+  return store().ensureBriefing(userId);
 }
 
 export async function upsertBriefing(userId: string, input: BriefingInput) {
-  const projectId = await getProjectId();
   const status: BriefingStatus = input.ready ? "submitted" : "draft";
-  const { data, error } = await supabaseAdmin().from("briefings").upsert({
-    project_id: projectId, external_submission_id: userId, status,
-    answers: input, specification_markdown: createSpecification(input),
-    submitted_at: status === "submitted" ? new Date().toISOString() : null,
-  }, { onConflict: "project_id,external_submission_id" }).select("id").single();
-  if (error) throw new Error("Não foi possível salvar o briefing.");
-  await logEvent(data.id as string, "briefing.saved", { status, source: env.projectSlug });
-  return data.id as string;
+  const id = await store().saveBriefing(userId, input, status, createSpecification(input));
+  await logEvent(id, "briefing.saved", { status, source: env.projectSlug });
+  return id;
 }
 
 export async function logEvent(briefingId: string, eventType: string, payload: Record<string, unknown> = {}) {
-  await supabaseAdmin().from("briefing_events").insert({ project_id: await getProjectId(), briefing_id: briefingId, event_type: eventType, payload });
+  await store().log(briefingId, eventType, payload);
 }
 
 export async function findOwnedAttachment(userId: string, attachmentId: string) {
-  const briefing = await getBriefing(userId);
-  return briefing?.attachments.find((attachment) => attachment.id === attachmentId) ?? null;
+  return await store().ownedAttachment(userId, attachmentId) as Attachment | null;
 }

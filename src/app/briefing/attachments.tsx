@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, Paperclip, Trash2, Upload } from "lucide-react";
 
 import type { Attachment, AttachmentKind } from "@/lib/briefing";
-import { confirmAttachment, createUploadTarget, deleteAttachment } from "./actions";
+import { deleteAttachment } from "./actions";
 
 const kindLabel: Record<AttachmentKind, string> = { logo: "Logo", brand_guide: "Manual de identidade visual", reference: "Outras referências" };
 const accept = ".pdf,image/jpeg,image/png,image/webp,image/svg+xml";
@@ -14,13 +14,16 @@ function formatSize(bytes: number) {
   return bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 
-/** Envia o arquivo direto ao Storage (URL assinada emitida pelo servidor) e registra o anexo. */
+/** Upload autenticado para o Worker; o bucket R2 permanece privado. */
 async function upload(kind: AttachmentKind, file: File) {
-  const meta = { kind, fileName: file.name, mimeType: file.type, size: file.size };
-  const target = await createUploadTarget(meta);
-  const response = await fetch(target.signedUrl, { method: "PUT", body: file, headers: { "Content-Type": file.type } });
-  if (!response.ok) throw new Error(`Falha ao enviar ${file.name}.`);
-  await confirmAttachment({ ...meta, briefingId: target.briefingId, path: target.path });
+  const form = new FormData();
+  form.set("kind", kind);
+  form.set("file", file);
+  const response = await fetch("/api/briefing/attachments", { method: "POST", body: form });
+  if (!response.ok) {
+    const result = await response.json().catch(() => null) as { error?: unknown } | null;
+    throw new Error(typeof result?.error === "string" ? result.error : `Falha ao enviar ${file.name}.`);
+  }
 }
 
 function UploadField({ kind, multiple, onUpload, busy }: { kind: AttachmentKind; multiple?: boolean; busy: boolean; onUpload: (kind: AttachmentKind, files: File[]) => void }) {

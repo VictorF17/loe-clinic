@@ -9,6 +9,15 @@ next-env.d.ts
 .env*.local
 .vercel
 .env*
+!.env.example
+.dev.vars*
+.cloudflare/
+.vinext/
+.wrangler/
+.open-next/
+dist/
+.cache/
+worker-configuration.d.ts
 
 # guia operacional interno (fica um nível acima, mas nunca versionar cópias)
 RESET-DE-SENHA.md

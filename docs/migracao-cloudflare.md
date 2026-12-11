@@ -1,5 +1,14 @@
 # Migração Loê Clinic — Vercel para Cloudflare
 
+## Correção de origem oficial — 11/12/2026
+
+A origem oficial passa a ser `https://www.loeclinic.com.br` em `SITE_URL`,
+canonical, Open Graph e sitemap. Removido o redirecionamento 308 do proxy de
+`www` para o domínio sem `www`; mantida a autenticação do briefing. O smoke
+agora exige respostas diretas, preservação dos caminhos e acesso a URLs com
+parâmetros. Esta correção é apenas de aplicação: não altera DNS, nameservers
+ou e-mail. O levantamento abaixo é histórico e antecede esta correção.
+
 Levantamento em 03/12/2026. Repositório correto: `VictorF17/loe-clinic`,
 checkout `E:\ProjetoSite\clients\loe-clinic\site`. A raiz `ProjetoSite` é
 outro projeto e não deve ser publicada como Loê.

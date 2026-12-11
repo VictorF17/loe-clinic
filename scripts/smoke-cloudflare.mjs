@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import http from "node:http";
 import { resolveSiteUrl } from "./site-url.mjs";
+import { SITE_URL } from "../src/lib/site.ts";
 
 const origin = resolveSiteUrl({ NODE_ENV: "development", SITE_URL: process.argv[2] });
 const fetchPage = (pathname, options = {}) => fetch(new URL(pathname, origin), { redirect: "manual", signal: AbortSignal.timeout(30000), ...options });
@@ -11,6 +12,23 @@ const html = await home.text();
 assert.ok(/Loê Clinic/.test(html), "Homepage must contain the clinic brand");
 assert.ok(!html.includes("/_next/image?"), "Images should not depend on the Vercel optimizer");
 console.log("PASS homepage and independent image URLs");
+assert.match(html, new RegExp(`<link[^>]+rel="canonical"[^>]+href="${SITE_URL.replaceAll(".", "\\.")}/?"`));
+assert.match(html, new RegExp(`<meta[^>]+property="og:url"[^>]+content="${SITE_URL.replaceAll(".", "\\.")}/?"`));
+const sitemap = await fetchPage("/sitemap.xml");
+assert.equal(sitemap.status, 200);
+const sitemapXml = await sitemap.text();
+assert.ok(sitemapXml.includes(`<loc>${SITE_URL}</loc>`));
+assert.ok(!sitemapXml.includes("/briefing"), "Private briefing must not appear in the sitemap");
+console.log("PASS www canonical, Open Graph and public-only sitemap");
+
+for (const pathname of ["/?probe=pos-deploy", "/briefing/ativar?token=smoke-test-token", "/briefing/entrar?probe=path-query", "/missing-smoke-path?probe=path-query"]) {
+  const result = await fetchPage(pathname);
+  assert.equal(result.status, pathname.startsWith("/missing-") ? 404 : 200, `${pathname} must preserve its route without redirecting`);
+  assert.equal(result.headers.get("location"), null);
+  if (pathname.startsWith("/briefing/ativar")) assert.match(await result.text(), /Este link não é mais válido/);
+  else await result.arrayBuffer();
+}
+console.log("PASS direct GET with query parameters, activation path and unknown path");
 
 for (const pathname of ["/loe-clinic-brand.jpeg", "/treatments/resultado-01.jpeg"]) {
   const result = await fetchPage(pathname);
@@ -46,7 +64,7 @@ assert.equal(login.status, 200, "Invalid cookies must not cause a login redirect
 console.log("PASS invalid-session handling without redirect loop");
 
 // Submit the same progressive-enhancement fields a browser receives. This
-// exercises a Server Action and the Supabase connection without creating or
+// exercises a Server Action and the D1 connection without creating or
 // changing any user. .example is reserved and cannot be a customer's address.
 const loginHtml = await login.text();
 const formHtml = loginHtml.match(/<form\b[^>]*>[\s\S]*?<\/form>/)?.[0];
@@ -68,18 +86,23 @@ assert.ok(!rejected.headers.get("set-cookie")?.includes("loe_briefing_session=")
 console.log("PASS login Server Action rejects an unknown user");
 
 if (origin.startsWith("http://127.0.0.1:")) {
-  for (const pathname of ["/?check=1", "/briefing/ativar?token=smoke-test-token"]) {
+  for (const pathname of ["/?probe=pos-deploy", "/briefing/ativar?token=smoke-test-token", "/briefing/entrar?probe=path-query", "/missing-smoke-path?probe=path-query", "/briefing?probe=auth", "/api/briefing/specification?probe=auth"]) {
     const result = await new Promise((resolve, reject) => {
       const request = http.get(new URL(pathname, origin), { headers: { Host: "www.loeclinic.com.br" } }, (response) => {
         response.resume();
         resolve({ status: response.statusCode, location: response.headers.location });
       });
       request.on("error", reject);
-      request.setTimeout(30000, () => request.destroy(new Error("Canonical redirect timeout")));
+      request.setTimeout(30000, () => request.destroy(new Error("www request timeout")));
     });
-    assert.equal(result.status, 308, "www must redirect permanently");
-    assert.equal(result.location, `https://loeclinic.com.br${pathname}`, "Canonical redirect must preserve path and query");
+    if (pathname.startsWith("/briefing?")) {
+      assert.ok([302, 303, 307].includes(result.status));
+      assert.equal(new URL(result.location, origin).pathname, "/briefing/entrar");
+    } else {
+      assert.equal(result.status, pathname.startsWith("/api/") ? 401 : pathname.startsWith("/missing-") ? 404 : 200, "www must reach the requested route directly");
+      assert.equal(result.location, undefined);
+    }
   }
-  console.log("PASS www redirects preserve homepage query and activation token");
+  console.log("PASS www serves requested paths directly and preserves briefing authentication");
 }
 console.log(`Smoke checks passed: ${origin}`);

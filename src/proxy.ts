@@ -5,16 +5,6 @@ import { SESSION_COOKIE } from "@/lib/session-cookie";
 // Checagem otimista: só olha se o cookie existe. A validação real da sessão
 // acontece nas páginas/actions (requireUser).
 export function proxy(request: NextRequest) {
-  // Preserve query parameters (including activation tokens) on both runtimes.
-  // The vinext config redirect path currently drops the query string.
-  if (request.nextUrl.hostname === "www.loeclinic.com.br") {
-    const canonical = new URL(request.url);
-    canonical.protocol = "https:";
-    canonical.hostname = "loeclinic.com.br";
-    canonical.port = "";
-    return NextResponse.redirect(canonical, 308);
-  }
-
   const { pathname } = request.nextUrl;
   const isBriefing = pathname === "/briefing" || pathname.startsWith("/briefing/") || pathname.startsWith("/api/briefing/");
   if (!isBriefing) return NextResponse.next();

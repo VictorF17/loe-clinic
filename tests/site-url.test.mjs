@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { resolveSiteUrl } from "../scripts/site-url.mjs";
 
 test("activation links follow the configured official domain, not request Origin", () => {
-  assert.equal(resolveSiteUrl({ NODE_ENV: "production", SITE_URL: "https://loeclinic.com.br/" }, "https://old.vercel.app"), "https://loeclinic.com.br");
+  assert.equal(resolveSiteUrl({ NODE_ENV: "production", SITE_URL: "https://www.loeclinic.com.br/" }, "https://old.vercel.app"), "https://www.loeclinic.com.br");
 });
 
 test("the Worker URL works before the DNS cutover", () => {

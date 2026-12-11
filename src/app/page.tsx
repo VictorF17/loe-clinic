@@ -1,7 +1,21 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { ArrowUpRight, AtSign, HeartHandshake, Sparkles } from "lucide-react";
 import { LoeScrollExperience } from "@/components/loe/scroll-experience";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  alternates: { canonical: SITE_URL },
+  openGraph: {
+    url: SITE_URL,
+    type: "website",
+    locale: "pt_BR",
+    siteName: "Loê Clinic",
+    title: "Loê Clinic | Beleza que respeita a sua essência",
+    description: "Loê Clinic — cuidado, beleza e bem-estar em uma experiência personalizada.",
+  },
+};
 
 const instagramUrl = "https://www.instagram.com/loeclinic/";
 const whatsappUrl = "https://wa.me/5511952431707";

@@ -10,7 +10,7 @@ import { runBriefingChecks } from "./test-local-briefing.mjs";
 assert.equal(config.name,"loe-clinic");
 assert.equal(config.account_id,"62175234244aabb2fd04fc6f2edb13fa");
 const origin = config.vars.SITE_URL;
-assert.ok(["https://loe-clinic.victor-conceicao.workers.dev","https://loeclinic.com.br"].includes(origin));
+assert.ok(["https://loe-clinic.victor-conceicao.workers.dev","https://www.loeclinic.com.br"].includes(origin));
 const project = (await query("SELECT id FROM projects WHERE slug = ?",["loe-clinic"])).results[0];
 assert.ok(project,"Migrated project must exist");
 const id = randomUUID();

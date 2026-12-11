@@ -68,7 +68,7 @@ npm run cf:secrets
 npm run db:migrate:remote
 npm run deploy:vinext -- --skip-build --dry-run
 npm run deploy:vinext -- --skip-build
-npm run smoke -- https://loe-clinic.victor-conceicao.workers.dev
+npm run smoke -- https://www.loeclinic.com.br
 ```
 
 `cf:secrets` lê o `SESSION_SECRET` e segredos opcionais de e-mail do ambiente/`.env.local` e
@@ -76,11 +76,10 @@ envia por stdin ao Wrangler. Não transfere `VERCEL_OIDC_TOKEN`. Antes de ativar
 Resend, configure também o provedor em `wrangler.jsonc`; o padrão é `noop`, com
 entrega manual de links de primeiro acesso.
 
-O endereço em `SITE_URL` no `wrangler.jsonc` deve representar a instalação
-publicada. Depois de conectar o domínio, altere-o para
-`https://loeclinic.com.br`, compile e publique novamente. O script
-`user:authorize` usa `SITE_URL` do ambiente/`.env.local`; atualize-o também
-quando gerar links para o domínio oficial.
+A origem oficial é `https://www.loeclinic.com.br`, configurada em `SITE_URL`
+no `wrangler.jsonc`, canonical, Open Graph e sitemap. O proxy não redireciona
+`www` para o domínio sem `www`. O script `user:authorize` usa `SITE_URL` do
+ambiente/`.env.local`; mantenha o mesmo endereço ao gerar links de ativação.
 
 `npm run build` compila o Worker; `npm run start` inicia sua prévia local.
 Não remover o projeto Vercel até concluir a validação da migração.
@@ -100,7 +99,7 @@ nameservers sem comparar a zona completa e preservar os registros de e-mail.
 O smoke test valida acesso público, imagens, bloqueio de rotas privadas e
 sessão inválida. Também envia uma tentativa de login com endereço fictício
 reservado, sem criar usuários nem alterar dados, e confere localmente que o
-redirecionamento `www` preserva os tokens de ativação.
+host `www` serve os caminhos diretamente e mantém a proteção do briefing.
 O teste autenticado separado usa exclusivamente o usuário de desenvolvimento
 criado no D1 local. O smoke público (`npm run smoke`) não cria usuários nem altera dados.
 

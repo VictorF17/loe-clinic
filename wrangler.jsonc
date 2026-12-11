@@ -7,7 +7,7 @@
   "vars": {
     "BRIEFING_PROJECT_SLUG": "loe-clinic",
     "EMAIL_PROVIDER": "noop",
-    "SITE_URL": "https://loe-clinic.victor-conceicao.workers.dev"
+    "SITE_URL": "https://www.loeclinic.com.br"
   },
   "secrets": {
     "required": ["SESSION_SECRET"]

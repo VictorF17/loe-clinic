@@ -4,8 +4,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Loê Clinic | Beleza que respeita a sua essência",
-  description: "Loê Clinic — cuidado, beleza e bem-estar em uma experiência personalizada.",
+  title: "Loê Clinic | Odontologia com propósito",
+  description: "Na Loê Clinic, o cuidado é pensado para revelar o melhor do seu sorriso.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { ArrowUpRight, AtSign, HeartHandshake, Sparkles } from "lucide-react";
+import { ArrowUpRight, AtSign } from "lucide-react";
 import { LoeScrollExperience } from "@/components/loe/scroll-experience";
 import { WhatsAppIcon } from "@/components/icons/whatsapp-icon";
 import { SITE_URL } from "@/lib/site";
@@ -21,9 +21,9 @@ const instagramUrl = "https://www.instagram.com/loeclinic/";
 const whatsappUrl = "https://wa.me/5511952431707";
 
 const pillars = [
-  { icon: Sparkles, title: "Beleza com intenção", text: "Uma abordagem delicada, pensada para valorizar o que faz você única." },
-  { icon: HeartHandshake, title: "Cuidado de verdade", text: "Um espaço acolhedor, com escuta e atenção em cada etapa da sua experiência." },
-  { icon: AtSign, title: "Acompanhe a Loê", text: "Conheça o universo da clínica, novidades e inspirações pelo Instagram." },
+  { emoji: "🔍", title: "Avaliação cuidadosa", text: "Um olhar atento para ouvir as suas expectativas." },
+  { emoji: "📝", title: "Planejamento individual", text: "Pensado para recuperar a autoestima e respeitar a sua essência." },
+  { emoji: "✨", title: "Realização", text: "Uma vida nova com liberdade." },
 ];
 
 export default function HomePage() {
@@ -47,9 +47,15 @@ export default function HomePage() {
         </div>
       </section>
       <LoeScrollExperience />
-      <section id="essencia" className="border-y border-[#7b5542]/10 bg-[#fffdfa] px-5 py-20 sm:px-10 lg:px-16 lg:py-28"><div className="mx-auto max-w-7xl"><div className="max-w-2xl"><p className="text-xs font-semibold tracking-[0.25em] text-[#a26b50] uppercase">A essência Loê</p><h2 className="mt-5 font-serif text-4xl leading-tight text-[#513427] sm:text-5xl">Cuidar de você também é uma forma de celebrar quem você é.</h2></div><div className="mt-14 grid gap-8 md:grid-cols-3">{pillars.map(({ icon: Icon, title, text }) => <article key={title} className="border-t border-[#7b5542]/25 pt-6"><Icon className="size-5 text-[#a26b50]" strokeWidth={1.5} /><h3 className="mt-8 font-serif text-2xl text-[#54382c]">{title}</h3><p className="mt-3 max-w-xs leading-relaxed text-[#76594b]">{text}</p></article>)}</div></div></section>
+      <section id="essencia" className="border-y border-[#7b5542]/10 bg-[#fffdfa] px-5 py-20 sm:px-10 lg:px-16 lg:py-28"><div className="mx-auto max-w-7xl"><div className="max-w-2xl"><p className="text-xs font-semibold tracking-[0.25em] text-[#a26b50] uppercase">A essência Loê</p><h2 className="mt-5 font-serif text-4xl leading-tight text-[#513427] sm:text-5xl">Cuidar de você também é uma forma de celebrar quem você é.</h2></div><div className="mt-14 grid gap-8 md:grid-cols-3">{pillars.map(({ emoji, title, text }) => <article key={title} className="border-t border-[#7b5542]/25 pt-6"><span aria-hidden="true" className="text-xl">{emoji}</span><h3 className="mt-8 font-serif text-2xl text-[#54382c]">{title}</h3><p className="mt-3 max-w-xs leading-relaxed text-[#76594b]">{text}</p></article>)}</div></div></section>
       <section id="experiencia" className="px-5 py-20 sm:px-10 lg:px-16 lg:py-28"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-10 rounded-[2.5rem] bg-[#603d2e] px-7 py-12 text-[#fffaf5] sm:px-12 lg:flex-row lg:items-end lg:px-16 lg:py-16"><div className="max-w-2xl"><p className="text-xs font-semibold tracking-[0.25em] text-[#e8c4aa] uppercase">Vamos conversar?</p><h2 className="mt-5 font-serif text-4xl leading-tight sm:text-5xl">Seu próximo momento de cuidado começa aqui.</h2></div><a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-3 rounded-full bg-[#fffaf5] px-6 py-3.5 text-sm font-semibold text-[#603d2e] transition hover:bg-[#f0ded1]">Falar pelo WhatsApp <WhatsAppIcon className="size-4" /></a></div></section>
-      <footer className="px-5 pb-8 text-center text-xs tracking-[0.16em] text-[#8a6b5c] uppercase">Loê Clinic · Cuidado em cada detalhe</footer>
+      <footer className="px-5 pb-8 text-center">
+        <p className="mx-auto max-w-xl font-serif text-2xl text-[#54382c]">Acompanhe a LOÊ e conheça histórias que inspiram.</p>
+        <a href={instagramUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#7b5542]/35 px-5 py-3 text-sm font-semibold text-[#603d2e] transition hover:border-[#7b5542] hover:bg-white/70">
+          <AtSign aria-hidden="true" className="size-5" strokeWidth={1.8} /> Instagram
+        </a>
+        <p className="mt-10 text-xs tracking-[0.16em] text-[#8a6b5c] uppercase">Loê Clinic · Cuidado em cada detalhe</p>
+      </footer>
     </main>
   );
 }
